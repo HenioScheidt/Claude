@@ -1,0 +1,3 @@
+# CDB, LCI, LCA e outros títulos bancários (publicações públicas da ANBIMA). Uma linha por mês e instrumento.
+# Valores em R$ milhões. Deixe captacao_liquida vazio se a fonte só publicar estoque.
+mes;instrumento;estoque;captacao_liquida;fonte

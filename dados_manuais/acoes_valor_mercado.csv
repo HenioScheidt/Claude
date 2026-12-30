@@ -1,0 +1,3 @@
+# Valor de mercado das empresas listadas (planilha pública da B3). Uma linha por mês.
+# Valores em R$ milhões. Deixe free_float vazio se não tiver o dado.
+mes;valor_mercado;free_float;fonte

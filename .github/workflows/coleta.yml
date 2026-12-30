@@ -1,0 +1,42 @@
+name: Coleta de dados
+
+on:
+  schedule:
+    - cron: "17 9 * * *" # todo dia, 06h17 de Brasília
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["coleta/**", "config/**", "dados_manuais/**", "tests/**", ".github/workflows/coleta.yml"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: coleta
+  cancel-in-progress: false
+
+jobs:
+  coleta:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Testes
+        run: python -m unittest discover -s tests -v
+      - name: Coleta
+        run: python coleta/executar.py
+      - name: Gravar dados
+        run: |
+          git config user.name "coleta-automatica"
+          git config user.email "actions@users.noreply.github.com"
+          git add site/data
+          if git diff --cached --quiet; then
+            echo "Sem mudanças nos dados."
+          else
+            git commit -m "Atualiza dados ($(date -u +%Y-%m-%d))"
+            git pull --rebase
+            git push
+          fi

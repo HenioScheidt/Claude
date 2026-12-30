@@ -1,0 +1,17 @@
+{
+  "inicio": "2016-01-01",
+  "observacao": "Cada série do SGS (Banco Central). 'conferido' = código confirmado no catálogo de dados abertos; os demais aparecem no site com a marca 'a validar'.",
+  "series": [
+    {"id": "selic_meta", "codigo": 432, "nome": "Meta da taxa Selic", "unidade": "% a.a.", "grupo": "macro", "frequencia": "diaria", "mensal": "ultimo", "conferido": false},
+    {"id": "ipca_mes", "codigo": 433, "nome": "IPCA, variação mensal", "unidade": "%", "grupo": "macro", "frequencia": "mensal", "conferido": false},
+    {"id": "poupanca_saldo", "codigo": 7836, "nome": "Poupança (SBPE e rural), saldo", "unidade": "R$ milhões", "grupo": "poupanca", "frequencia": "mensal", "conferido": true},
+    {"id": "poupanca_captacao", "codigo": 24, "nome": "Poupança (SBPE e rural), captação líquida", "unidade": "R$ milhões", "grupo": "poupanca", "frequencia": "diaria", "mensal": "soma", "fator": 0.001, "conferido": false},
+    {"id": "idp_ingressos", "codigo": 22886, "nome": "Investimento direto no país, ingressos", "unidade": "US$ milhões", "grupo": "externo_no_brasil", "frequencia": "mensal", "conferido": true},
+    {"id": "carteira_acoes_pais", "codigo": 22930, "nome": "Estrangeiros em ações negociadas no Brasil, líquido", "unidade": "US$ milhões", "grupo": "externo_no_brasil", "frequencia": "mensal", "conferido": true},
+    {"id": "carteira_rf_pais", "codigo": 22942, "nome": "Estrangeiros em títulos de dívida negociados no Brasil, líquido", "unidade": "US$ milhões", "grupo": "externo_no_brasil", "frequencia": "mensal", "conferido": true},
+    {"id": "carteira_acoes_exterior", "codigo": 22933, "nome": "Estrangeiros em ações brasileiras negociadas no exterior, líquido", "unidade": "US$ milhões", "grupo": "externo_no_brasil", "frequencia": "mensal", "conferido": true},
+    {"id": "carteira_ativos_acoes", "codigo": 22909, "nome": "Brasileiros em ações e cotas no exterior, líquido", "unidade": "US$ milhões", "grupo": "brasileiros_no_exterior", "frequencia": "mensal", "conferido": true},
+    {"id": "carteira_total", "codigo": 22905, "nome": "Investimento em carteira, saldo líquido (ativos menos passivos)", "unidade": "US$ milhões", "grupo": "brasileiros_no_exterior", "frequencia": "mensal", "conferido": true},
+    {"id": "investimento_direto_liquido", "codigo": 22864, "nome": "Investimento direto, saldo líquido (exterior menos país)", "unidade": "US$ milhões", "grupo": "brasileiros_no_exterior", "frequencia": "mensal", "conferido": true}
+  ]
+}

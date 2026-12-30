@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Para onde vai o dinheiro dos brasileiros</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header class="topo">
+  <p class="sobre">Painel de fluxo de investimentos</p>
+  <h1>Para onde vai o dinheiro dos brasileiros</h1>
+  <p class="atualizacao" id="atualizacao">Carregando dados…</p>
+  <nav class="abas" role="tablist" aria-label="Seções do painel">
+    <button role="tab" data-aba="macro">Painel macro</button>
+    <button role="tab" data-aba="poupanca">Poupança</button>
+    <button role="tab" data-aba="fundos">Fundos</button>
+    <button role="tab" data-aba="bancarios">CDB, LCI e LCA</button>
+    <button role="tab" data-aba="tesouro">Tesouro Direto</button>
+    <button role="tab" data-aba="acoes">Ações</button>
+    <button role="tab" data-aba="ranking">Quem recebe mais e menos</button>
+    <button role="tab" data-aba="externo">Capital externo</button>
+  </nav>
+</header>
+<main id="conteudo" class="viz-root" role="tabpanel" tabindex="0"></main>
+<footer class="rodape">
+  <h2>Situação das fontes</h2>
+  <div id="fontes"></div>
+  <p class="nota">Dados públicos de CVM, Banco Central e Tesouro Nacional, agregados por mês. O painel é informativo e não é recomendação de investimento.</p>
+</footer>
+<div id="dica" role="status" aria-live="polite" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>
