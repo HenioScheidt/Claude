@@ -51,7 +51,7 @@ def coletar(hoje=None):
             for a, b in janelas(inicio, hoje):
                 url = API.format(codigo=s["codigo"], ini=a.strftime("%d/%m/%Y"), fim=b.strftime("%d/%m/%Y"))
                 try:
-                    pontos += interpretar(baixar_json(url))
+                    pontos += interpretar(baixar_json(url, cabecalhos={"Accept": "application/json"}))
                 except SemDados:
                     pass
             if not pontos:

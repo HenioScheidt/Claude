@@ -15,12 +15,12 @@ class SemDados(Exception):
     """A fonte respondeu que não há dados para o pedido (ex.: 404)."""
 
 
-def baixar(url, tentativas=4, espera=6, timeout=180):
+def baixar(url, tentativas=4, espera=6, timeout=180, cabecalhos=None):
     """Baixa uma URL e devolve os bytes. Repete em erros temporários."""
     ultimo = None
     for i in range(tentativas):
         try:
-            req = urllib.request.Request(url, headers=CABECALHOS)
+            req = urllib.request.Request(url, headers=cabecalhos or CABECALHOS)
             with urllib.request.urlopen(req, timeout=timeout) as resp:
                 return resp.read()
         except urllib.error.HTTPError as e:
@@ -34,7 +34,12 @@ def baixar(url, tentativas=4, espera=6, timeout=180):
 
 
 def baixar_json(url, **kw):
-    return json.loads(baixar(url, **kw).decode("utf-8-sig"))
+    texto = baixar(url, **kw).decode("utf-8-sig", errors="replace")
+    try:
+        return json.loads(texto)
+    except ValueError:
+        trecho = " ".join(texto[:200].split())
+        raise RuntimeError(f"resposta não é JSON ({len(texto)} caracteres): {trecho!r}")
 
 
 def salvar_json(nome, obj):
