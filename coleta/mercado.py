@@ -49,6 +49,30 @@ def ler_manual(codigo):
     return sorted(pontos)
 
 
+def ler_exportacoes_xls(coluna):
+    """Lê arquivos .xls exportados do site da S&P DJI (botão Exportar) colocados em dados_manuais/.
+
+    Procura a coluna cujo título é o nome do índice; as datas ficam na 1ª coluna.
+    """
+    pasta = os.path.join(RAIZ, "dados_manuais")
+    arquivos = sorted(a for a in os.listdir(pasta) if a.lower().endswith(".xls"))
+    if not arquivos or not coluna:
+        return []
+    import xlrd  # só é necessário quando há arquivos .xls
+    pontos = {}
+    for nome in arquivos:
+        livro = xlrd.open_workbook(os.path.join(pasta, nome))
+        for aba in livro.sheets():
+            col = None
+            for r in range(aba.nrows):
+                linha = aba.row(r)
+                if col is None:
+                    col = next((i for i, c in enumerate(linha) if str(c.value).strip().lower() == coluna.lower()), None)
+                elif linha[0].ctype == xlrd.XL_CELL_DATE and linha[col].ctype == xlrd.XL_CELL_NUMBER:
+                    pontos[xlrd.xldate_as_datetime(linha[0].value, livro.datemode).date().isoformat()] = float(linha[col].value)
+    return sorted(pontos.items())
+
+
 def serie(ind, hoje):
     inicio = hoje - dt.timedelta(days=DIAS_HISTORICO)
     fonte, codigo = ind["fonte"], ind["codigo"]
@@ -63,7 +87,9 @@ def serie(ind, hoje):
         url = URL_STOOQ.format(codigo=urllib.parse.quote(codigo), d1=inicio.strftime("%Y%m%d"), d2=hoje.strftime("%Y%m%d"))
         return ler_csv_serie(ler_texto(baixar(url)), "close")
     if fonte == "manual":
-        return ler_manual(codigo)
+        pontos = dict(ler_manual(codigo))
+        pontos.update(dict(ler_exportacoes_xls(ind.get("coluna_exportacao"))))
+        return sorted(pontos.items())
     raise RuntimeError(f"fonte desconhecida: {fonte}")
 
 

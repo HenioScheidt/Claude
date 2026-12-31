@@ -45,3 +45,11 @@ Depois abra `http://localhost:8000`.
 - Poupança: sem recorte por município (ESTBAN) e sem abertura entre depósitos e retiradas.
 - Capital externo: só fluxos mensais; a posição do relatório CBE ainda não entra.
 - Os saldos das classes não devem ser somados: fundos compram títulos públicos e bancários.
+
+## Atualizar o VIX Brasil (e outros índices sem fonte automática)
+
+1. Na página do índice no site da S&P DJI, clique em **Exportar** para baixar o arquivo `.xls`.
+2. No GitHub, abra a pasta `dados_manuais`, clique em **Add file**, **Upload files** e envie o arquivo (pode substituir o anterior).
+3. A coleta roda sozinha em seguida e o painel passa a mostrar os valores novos.
+
+Também é possível digitar linhas em `dados_manuais/indicadores_diarios.csv` (data;indicador;valor;fonte).

@@ -64,8 +64,9 @@
       "fonte": "manual",
       "codigo": "vix_brasil",
       "casas": 2,
-      "origem": "planilha manual",
-      "link": "https://www.spglobal.com/spdji/pt/indices/indicators/sp-b3-ibovespa-vix/#overview"
+      "origem": "S&P DJI, exportação manual",
+      "link": "https://www.spglobal.com/spdji/pt/indices/indicators/sp-b3-ibovespa-vix/#overview",
+      "coluna_exportacao": "S&P/B3 Ibovespa VIX"
     }
   ]
 }
