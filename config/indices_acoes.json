@@ -1,0 +1,421 @@
+{
+ "observacao": "Principais índices de ações das 50 maiores economias (lista de economias a confirmar com o ranking do FMI). 'pendente' = sem fonte automática contratada.",
+ "indices": [
+  {
+   "pais": "Estados Unidos",
+   "nome": "S&P 500",
+   "fonte": "fred",
+   "codigo": "SP500",
+   "origem": "S&P Dow Jones Indices, via FRED",
+   "id": "ix00"
+  },
+  {
+   "pais": "Estados Unidos",
+   "nome": "Nasdaq Composite",
+   "fonte": "fred",
+   "codigo": "NASDAQCOM",
+   "origem": "Nasdaq, via FRED",
+   "id": "ix01"
+  },
+  {
+   "pais": "Estados Unidos",
+   "nome": "Dow Jones Industrial",
+   "fonte": "fred",
+   "codigo": "DJIA",
+   "origem": "S&P Dow Jones Indices, via FRED",
+   "id": "ix02"
+  },
+  {
+   "pais": "China",
+   "nome": "Shanghai Composite",
+   "fonte": "pendente",
+   "codigo": null,
+   "origem": null,
+   "id": "ix03"
+  },
+  {
+   "pais": "Alemanha",
+   "nome": "DAX",
+   "fonte": "pendente",
+   "codigo": null,
+   "origem": null,
+   "id": "ix04"
+  },
+  {
+   "pais": "Japão",
+   "nome": "Nikkei 225",
+   "fonte": "fred",
+   "codigo": "NIKKEI225",
+   "origem": "Nikkei, via FRED",
+   "id": "ix05"
+  },
+  {
+   "pais": "Índia",
+   "nome": "Nifty 50",
+   "fonte": "pendente",
+   "codigo": null,
+   "origem": null,
+   "id": "ix06"
+  },
+  {
+   "pais": "Reino Unido",
+   "nome": "FTSE 100",
+   "fonte": "pendente",
+   "codigo": null,
+   "origem": null,
+   "id": "ix07"
+  },
+  {
+   "pais": "França",
+   "nome": "CAC 40",
+   "fonte": "pendente",
+   "codigo": null,
+   "origem": null,
+   "id": "ix08"
+  },
+  {
+   "pais": "Itália",
+   "nome": "FTSE MIB",
+   "fonte": "pendente",
+   "codigo": null,
+   "origem": null,
+   "id": "ix09"
+  },
+  {
+   "pais": "Canadá",
+   "nome": "S&P/TSX Composite",
+   "fonte": "pendente",
+   "codigo": null,
+   "origem": null,
+   "id": "ix10"
+  },
+  {
+   "pais": "Brasil",
+   "nome": "Ibovespa",
+   "fonte": "bcb",
+   "codigo": 7,
+   "origem": "B3, via Banco Central",
+   "id": "ix11"
+  },
+  {
+   "pais": "Rússia",
+   "nome": "MOEX",
+   "fonte": "pendente",
+   "codigo": null,
+   "origem": null,
+   "id": "ix12"
+  },
+  {
+   "pais": "Espanha",
+   "nome": "IBEX 35",
+   "fonte": "pendente",
+   "codigo": null,
+   "origem": null,
+   "id": "ix13"
+  },
+  {
+   "pais": "Coreia do Sul",
+   "nome": "KOSPI",
+   "fonte": "pendente",
+   "codigo": null,
+   "origem": null,
+   "id": "ix14"
+  },
+  {
+   "pais": "Austrália",
+   "nome": "S&P/ASX 200",
+   "fonte": "pendente",
+   "codigo": null,
+   "origem": null,
+   "id": "ix15"
+  },
+  {
+   "pais": "México",
+   "nome": "S&P/BMV IPC",
+   "fonte": "pendente",
+   "codigo": null,
+   "origem": null,
+   "id": "ix16"
+  },
+  {
+   "pais": "Turquia",
+   "nome": "BIST 100",
+   "fonte": "pendente",
+   "codigo": null,
+   "origem": null,
+   "id": "ix17"
+  },
+  {
+   "pais": "Indonésia",
+   "nome": "IDX Composite",
+   "fonte": "pendente",
+   "codigo": null,
+   "origem": null,
+   "id": "ix18"
+  },
+  {
+   "pais": "Países Baixos",
+   "nome": "AEX",
+   "fonte": "pendente",
+   "codigo": null,
+   "origem": null,
+   "id": "ix19"
+  },
+  {
+   "pais": "Arábia Saudita",
+   "nome": "Tadawul All Share",
+   "fonte": "pendente",
+   "codigo": null,
+   "origem": null,
+   "id": "ix20"
+  },
+  {
+   "pais": "Polônia",
+   "nome": "WIG20",
+   "fonte": "pendente",
+   "codigo": null,
+   "origem": null,
+   "id": "ix21"
+  },
+  {
+   "pais": "Suíça",
+   "nome": "SMI",
+   "fonte": "pendente",
+   "codigo": null,
+   "origem": null,
+   "id": "ix22"
+  },
+  {
+   "pais": "Taiwan",
+   "nome": "TAIEX",
+   "fonte": "pendente",
+   "codigo": null,
+   "origem": null,
+   "id": "ix23"
+  },
+  {
+   "pais": "Bélgica",
+   "nome": "BEL 20",
+   "fonte": "pendente",
+   "codigo": null,
+   "origem": null,
+   "id": "ix24"
+  },
+  {
+   "pais": "Argentina",
+   "nome": "S&P Merval",
+   "fonte": "pendente",
+   "codigo": null,
+   "origem": null,
+   "id": "ix25"
+  },
+  {
+   "pais": "Suécia",
+   "nome": "OMX Stockholm 30",
+   "fonte": "pendente",
+   "codigo": null,
+   "origem": null,
+   "id": "ix26"
+  },
+  {
+   "pais": "Irlanda",
+   "nome": "ISEQ 20",
+   "fonte": "pendente",
+   "codigo": null,
+   "origem": null,
+   "id": "ix27"
+  },
+  {
+   "pais": "Israel",
+   "nome": "TA-125",
+   "fonte": "pendente",
+   "codigo": null,
+   "origem": null,
+   "id": "ix28"
+  },
+  {
+   "pais": "Singapura",
+   "nome": "Straits Times",
+   "fonte": "pendente",
+   "codigo": null,
+   "origem": null,
+   "id": "ix29"
+  },
+  {
+   "pais": "Emirados Árabes",
+   "nome": "ADX General",
+   "fonte": "pendente",
+   "codigo": null,
+   "origem": null,
+   "id": "ix30"
+  },
+  {
+   "pais": "Tailândia",
+   "nome": "SET",
+   "fonte": "pendente",
+   "codigo": null,
+   "origem": null,
+   "id": "ix31"
+  },
+  {
+   "pais": "Áustria",
+   "nome": "ATX",
+   "fonte": "pendente",
+   "codigo": null,
+   "origem": null,
+   "id": "ix32"
+  },
+  {
+   "pais": "Noruega",
+   "nome": "OBX",
+   "fonte": "pendente",
+   "codigo": null,
+   "origem": null,
+   "id": "ix33"
+  },
+  {
+   "pais": "Filipinas",
+   "nome": "PSEi",
+   "fonte": "pendente",
+   "codigo": null,
+   "origem": null,
+   "id": "ix34"
+  },
+  {
+   "pais": "Vietnã",
+   "nome": "VN-Index",
+   "fonte": "pendente",
+   "codigo": null,
+   "origem": null,
+   "id": "ix35"
+  },
+  {
+   "pais": "Bangladesh",
+   "nome": "DSEX",
+   "fonte": "pendente",
+   "codigo": null,
+   "origem": null,
+   "id": "ix36"
+  },
+  {
+   "pais": "Dinamarca",
+   "nome": "OMX Copenhagen 25",
+   "fonte": "pendente",
+   "codigo": null,
+   "origem": null,
+   "id": "ix37"
+  },
+  {
+   "pais": "Malásia",
+   "nome": "FTSE Bursa Malaysia KLCI",
+   "fonte": "pendente",
+   "codigo": null,
+   "origem": null,
+   "id": "ix38"
+  },
+  {
+   "pais": "Colômbia",
+   "nome": "MSCI COLCAP",
+   "fonte": "pendente",
+   "codigo": null,
+   "origem": null,
+   "id": "ix39"
+  },
+  {
+   "pais": "Hong Kong",
+   "nome": "Hang Seng",
+   "fonte": "pendente",
+   "codigo": null,
+   "origem": null,
+   "id": "ix40"
+  },
+  {
+   "pais": "África do Sul",
+   "nome": "FTSE/JSE Top 40",
+   "fonte": "pendente",
+   "codigo": null,
+   "origem": null,
+   "id": "ix41"
+  },
+  {
+   "pais": "Romênia",
+   "nome": "BET",
+   "fonte": "pendente",
+   "codigo": null,
+   "origem": null,
+   "id": "ix42"
+  },
+  {
+   "pais": "Egito",
+   "nome": "EGX 30",
+   "fonte": "pendente",
+   "codigo": null,
+   "origem": null,
+   "id": "ix43"
+  },
+  {
+   "pais": "República Tcheca",
+   "nome": "PX",
+   "fonte": "pendente",
+   "codigo": null,
+   "origem": null,
+   "id": "ix44"
+  },
+  {
+   "pais": "Paquistão",
+   "nome": "KSE 100",
+   "fonte": "pendente",
+   "codigo": null,
+   "origem": null,
+   "id": "ix45"
+  },
+  {
+   "pais": "Chile",
+   "nome": "S&P IPSA",
+   "fonte": "pendente",
+   "codigo": null,
+   "origem": null,
+   "id": "ix46"
+  },
+  {
+   "pais": "Irã",
+   "nome": "TEDPIX",
+   "fonte": "pendente",
+   "codigo": null,
+   "origem": null,
+   "id": "ix47"
+  },
+  {
+   "pais": "Portugal",
+   "nome": "PSI",
+   "fonte": "pendente",
+   "codigo": null,
+   "origem": null,
+   "id": "ix48"
+  },
+  {
+   "pais": "Finlândia",
+   "nome": "OMX Helsinki 25",
+   "fonte": "pendente",
+   "codigo": null,
+   "origem": null,
+   "id": "ix49"
+  },
+  {
+   "pais": "Peru",
+   "nome": "S&P/BVL Peru General",
+   "fonte": "pendente",
+   "codigo": null,
+   "origem": null,
+   "id": "ix50"
+  },
+  {
+   "pais": "Cazaquistão",
+   "nome": "KASE",
+   "fonte": "pendente",
+   "codigo": null,
+   "origem": null,
+   "id": "ix51"
+  }
+ ]
+}

@@ -116,6 +116,9 @@ class Mercado(unittest.TestCase):
         self.assertEqual(v["dia"], {"var": 10.0, "base": "2026-12-29"})
         self.assertEqual(v["mes"], {"var": 21.0, "base": "2026-11-30"})
         self.assertEqual(v["ano"], {"var": 51.25, "base": "2025-12-30"})
+        self.assertEqual(v["ytd"], {"var": 51.25, "base": "2025-12-30"})
+        jan = mercado.variacoes([("2025-12-31", 100.0), ("2026-01-02", 101.0), ("2026-01-05", 103.0)])
+        self.assertEqual(jan["ytd"], {"var": 3.0, "base": "2025-12-31"})
         self.assertIsNone(mercado.variacoes([("2026-12-30", 5.0)])["dia"])
 
 

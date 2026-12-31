@@ -12,7 +12,8 @@ from comum import ler_json, salvar_json
 
 FONTES = [
     ("bcb", "Banco Central (SGS)", bcb.coletar),
-    ("mercado", "Indicadores de mercado (BCB, FRED, Cboe)", mercado.coletar),
+    ("mercado", "Câmbio, petróleo e volatilidade (BCB, FRED, Cboe)", mercado.coletar),
+    ("indices", "Índices de ações (FRED, BCB)", mercado.coletar_indices),
     ("tesouro", "Tesouro Direto (Tesouro Transparente)", tesouro.coletar),
     ("fundos", "Fundos de investimento (CVM)", cvm_fundos.coletar),
     ("manual", "Planilhas manuais (ANBIMA e B3)", manual.coletar),

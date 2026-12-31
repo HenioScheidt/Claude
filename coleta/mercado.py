@@ -112,18 +112,24 @@ def variacoes(pontos):
             return None
         return {"var": round((valor / base[-1][1] - 1) * 100, 2), "base": base[-1][0]}
 
-    return {"data": data, "valor": valor, "dia": contra(data), "mes": contra(recuar(data, 1)), "ano": contra(recuar(data, 12))}
+    return {"data": data, "valor": valor, "dia": contra(data), "mes": contra(recuar(data, 1)),
+            "ano": contra(recuar(data, 12)), "ytd": contra(f"{int(data[:4]) - 1}-12-31")}
 
 
-def coletar(hoje=None):
+def _coletar(arquivo_cfg, chave, campos, saida, hoje=None):
     hoje = hoje or dt.date.today()
-    with open(os.path.join(RAIZ, "config", "indicadores_mercado.json"), encoding="utf-8") as f:
-        cfg = json.load(f)["indicadores"]
+    with open(os.path.join(RAIZ, "config", arquivo_cfg), encoding="utf-8") as f:
+        cfg = json.load(f)[chave]
     itens, avisos, ok = [], [], 0
+    limite = (hoje - dt.timedelta(days=DIAS_HISTORICO)).isoformat()
     for ind in cfg:
-        item = {k: ind.get(k) for k in ("id", "nome", "detalhe", "prefixo", "casas", "origem", "link")}
+        item = {k: ind.get(k) for k in campos}
+        if ind["fonte"] == "pendente":
+            item["pendente"] = True
+            itens.append(item)
+            continue
         try:
-            pontos = [p for p in serie(ind, hoje) if p[0] >= (hoje - dt.timedelta(days=DIAS_HISTORICO)).isoformat()]
+            pontos = [p for p in serie(ind, hoje) if p[0] >= limite]
             if not pontos:
                 raise RuntimeError("sem dados" if ind["fonte"] != "manual" else "sem fonte automática; planilha manual vazia")
             item.update(variacoes(pontos))
@@ -134,5 +140,16 @@ def coletar(hoje=None):
         itens.append(item)
     if not ok:
         raise RuntimeError("; ".join(avisos))
-    salvar_json("mercado.json", {"indicadores": itens})
+    salvar_json(saida, {chave: itens})
+    pend = sum(1 for i in itens if i.get("pendente"))
+    if pend:
+        avisos.append(f"{pend} índices sem fonte automática")
     return {"referencia": max(i["data"] for i in itens if i.get("data")), "avisos": avisos, "itens": ok}
+
+
+def coletar(hoje=None):
+    return _coletar("indicadores_mercado.json", "indicadores", ("id", "nome", "detalhe", "prefixo", "casas", "origem", "link"), "mercado.json", hoje)
+
+
+def coletar_indices(hoje=None):
+    return _coletar("indices_acoes.json", "indices", ("id", "pais", "nome", "origem"), "indices.json", hoje)

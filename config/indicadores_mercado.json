@@ -22,33 +22,6 @@
       "origem": "EIA, via FRED"
     },
     {
-      "id": "sp500",
-      "nome": "S&P 500",
-      "detalhe": "pontos",
-      "fonte": "fred",
-      "codigo": "SP500",
-      "casas": 0,
-      "origem": "S&P Dow Jones Indices, via FRED"
-    },
-    {
-      "id": "nasdaq",
-      "nome": "Nasdaq Composite",
-      "detalhe": "pontos",
-      "fonte": "fred",
-      "codigo": "NASDAQCOM",
-      "casas": 0,
-      "origem": "Nasdaq, via FRED"
-    },
-    {
-      "id": "ftse100",
-      "nome": "FTSE 100",
-      "detalhe": "pontos",
-      "fonte": "manual",
-      "codigo": "ftse100",
-      "casas": 0,
-      "origem": "planilha manual"
-    },
-    {
       "id": "vix",
       "nome": "VIX (EUA)",
       "detalhe": "volatilidade esperada do S&P 500",
