@@ -1,7 +1,7 @@
 /* Painel "Para onde vai o dinheiro dos brasileiros". Sem dependências externas. */
 (function () {
   'use strict';
-  const D = { bcb: null, tesouro: null, fundos: null, manual: null, meta: null };
+  const D = { bcb: null, mercado: null, tesouro: null, fundos: null, manual: null, meta: null };
   const $ = (s, el) => (el || document).querySelector(s);
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
@@ -128,46 +128,65 @@
   /* ---------- abas ---------- */
   const ABAS = {};
 
-  function saldos() { // saldo mais recente de cada classe de ativo
-    const itens = [], mf = mesesFundos().pop();
-    fundosMes(mf).filter((r) => r.classe !== SEM_CLASSE).forEach((r) => itens.push({ nome: 'Fundos: ' + r.classe, valor: r.pl_sem_cotas, nota: rotMes(mf) }));
-    const ps = ultimo(pontos('poupanca_saldo'));
-    if (ps) itens.push({ nome: 'Poupança', valor: ps[1], nota: rotMes(ps[0]) });
-    const te = ultimo((D.tesouro && D.tesouro.estoque) || []);
-    if (te) itens.push({ nome: 'Tesouro Direto', valor: te[1], nota: rotMes(te[0]) });
-    const banc = (D.manual && D.manual.bancarios) || [], visto = {};
-    banc.slice().reverse().forEach((r) => { if (!visto[r.instrumento] && r.estoque != null) { visto[r.instrumento] = 1; itens.push({ nome: r.instrumento, valor: r.estoque, nota: rotMes(r.mes) }); } });
-    const ac = ultimo(((D.manual && D.manual.acoes) || []).filter((r) => r.valor_mercado != null));
-    if (ac) itens.push({ nome: 'Ações (valor de mercado)', valor: ac.valor_mercado, nota: rotMes(ac.mes) });
-    return itens.sort((a, b) => b.valor - a.valor);
+  /* ---------- painel macro: quadros de indicadores, sem gráficos ---------- */
+  const diaMes = (iso) => (iso ? iso.slice(8, 10) + '/' + MESES[+iso.slice(5, 7) - 1] : '');
+  function seta(v, unid) {
+    if (v == null || isNaN(v)) return '<span class="var" aria-label="sem dado">—</span>';
+    const dir = Math.abs(v) < 0.005 ? 'estavel' : v > 0 ? 'alta' : 'queda';
+    const txt = nf(Math.abs(v), 2) + unid;
+    const forma = dir === 'alta' ? '<path d="M6 1.5 11 10.5H1Z"/>' : dir === 'queda' ? '<path d="M6 10.5 1 1.5h10Z"/>' : '<circle cx="6" cy="6" r="3"/>';
+    const fala = dir === 'estavel' ? 'estável' : dir + ' de ' + txt;
+    return '<span class="var ' + dir + '" aria-label="' + fala + '"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">' + forma + '</svg><span aria-hidden="true">' + (dir === 'queda' ? '−' : dir === 'alta' ? '+' : '') + txt + '</span></span>';
   }
+  function quadro(titulo, desc, periodos, itens, unid) { // itens: [{nome, detalhe, valor, vars:[...]}]
+    const n = periodos.length;
+    let h = '<section class="painel quadro" style="--n:' + n + '"><h3>' + esc(titulo) + '</h3><p class="desc">' + esc(desc) + '</p><div role="table" aria-label="' + esc(titulo) + '">';
+    h += '<div class="ind cab" role="row"><div class="ind-topo"><div role="columnheader">Indicador</div><div class="ind-valor" role="columnheader">Valor</div></div><div class="ind-vars">' + periodos.map((x) => '<div class="ind-var" role="columnheader">' + x + '</div>').join('') + '</div></div>';
+    itens.forEach((it) => {
+      h += '<div class="ind' + (it.semDado ? ' sem-dado' : '') + '" role="row"><div class="ind-topo"><div class="ind-nome" role="rowheader"><strong>' + esc(it.nome) + '</strong><span>' + esc(it.detalhe || '') + '</span></div><div class="ind-valor" role="cell">' + esc(it.valor) + '</div></div>' +
+        '<div class="ind-vars">' + it.vars.map((v, k) => '<div class="ind-var" role="cell" data-rot="' + periodos[k] + '">' + seta(v, unid) + '</div>').join('') + '</div></div>';
+    });
+    return h + '</div></section>';
+  }
+  function variaMensal(p) { // p: [[mes, valor]] -> último valor e variação contra 1 e 12 meses antes
+    const u = ultimo(p); if (!u) return null;
+    const antes = (k) => { const i = p.length - 1 - k; return i >= 0 ? p[i][1] : null; };
+    return { mes: u[0], valor: u[1], m1: antes(1), m12: antes(12) };
+  }
+  const pc = (a, b) => (a == null || !b ? null : (a / b - 1) * 100);
+  const pp = (a, b) => (a == null || b == null ? null : a - b);
 
   ABAS.macro = function () {
-    const itens = saldos(), selic = ultimo(pontos('selic_meta')), ip = ultimo(ipca12());
-    const totalFundos = itens.filter((i) => i.nome.indexOf('Fundos: ') === 0).reduce((a, i) => a + i.valor, 0);
-    const ps = ultimo(pontos('poupanca_saldo')), te = ultimo((D.tesouro && D.tesouro.estoque) || []);
-    let h = '<h2>Painel macro</h2><p class="lead">Saldo mais recente de cada classe de ativo. Cada fonte tem sua própria data de referência, indicada ao lado do nome.</p><div class="grade">';
-    h += cartao('Fundos de investimento', totalFundos ? reais(totalFundos) : '—', 'patrimônio, sem fundos de cotas');
-    h += cartao('Poupança', ps ? reais(ps[1]) : '—', ps ? 'saldo em ' + rotMes(ps[0]) : 'sem dados');
-    h += cartao('Tesouro Direto', te ? reais(te[1]) : '—', te ? 'estoque em ' + rotMes(te[0]) : 'estoque ainda não carregado');
-    h += cartao('Selic (meta)', selic ? pct(selic[1]) : '—', selic ? 'ao ano, ' + rotMes(selic[0]) : '');
-    h += cartao('IPCA em 12 meses', ip ? pct(ip[1]) : '—', ip ? 'até ' + rotMes(ip[0]) : '');
-    h += '</div>';
-    h += painel('Saldo por classe de ativo', 'Do maior para o menor. Fundos compram títulos públicos e bancários; por isso os saldos não devem ser somados.', itens.length ? barrasH(itens, reais) : vazio('Aguardando a primeira coleta.'));
-    const faltam = [];
-    if (!((D.manual && D.manual.bancarios) || []).length) faltam.push('CDB, LCI e LCA');
-    if (!((D.manual && D.manual.acoes) || []).length) faltam.push('ações (valor de mercado e free float)');
-    if (faltam.length) h += '<p class="nota">Ainda sem dados: ' + esc(faltam.join(' e ')) + '. Essas classes entram quando as planilhas da pasta <code>dados_manuais</code> forem preenchidas.</p>';
-    h += '<div class="duas">' + painel('Selic e inflação', 'Meta da Selic e IPCA acumulado em 12 meses, em % ao ano.', linhas([{ nome: 'Selic (meta)', cor: '--pos', p: pontos('selic_meta') }, { nome: 'IPCA em 12 meses', cor: '--serie-2', p: ipca12() }], pct, { zero: true, rotulo: 'Selic e IPCA em 12 meses' }));
-    h += painel('Patrimônio dos fundos por classe', 'Sem fundos de cotas, em R$.', linhasFundos('pl_sem_cotas')) + '</div>';
+    let h = '<h2>Painel macro</h2><p class="lead">Os grandes números em uma tela. As setas mostram a direção e o tamanho da variação em cada período.</p>';
+    // 1. Mercados (diário)
+    const mer = ((D.mercado && D.mercado.indicadores) || []).map((i) => ({
+      nome: i.nome,
+      detalhe: i.data ? (i.detalhe ? i.detalhe + ' · ' : '') + diaMes(i.data) : (i.detalhe ? i.detalhe + ' · ' : '') + 'sem fonte automática ainda',
+      valor: i.data ? (i.prefixo || '') + nf(i.valor, i.casas == null ? 2 : i.casas) : '—',
+      vars: [i.dia && i.dia.var, i.mes && i.mes.var, i.ano && i.ano.var], semDado: !i.data,
+    }));
+    h += mer.length ? quadro('Mercados', 'Fechamento mais recente de cada fonte; a data aparece ao lado do nome.', ['1 dia', '1 mês', '12 meses'], mer, '%') : painel('Mercados', '', vazio('Aguardando a primeira coleta dos indicadores de mercado.'));
+    // 2. Juros e inflação (mensal, em pontos percentuais)
+    const juros = [];
+    const se = variaMensal(pontos('selic_meta')), ip = variaMensal(ipca12());
+    if (se) juros.push({ nome: 'Selic', detalhe: 'meta, ao ano · ' + rotMes(se.mes), valor: pct(se.valor), vars: [pp(se.valor, se.m1), pp(se.valor, se.m12)] });
+    if (ip) juros.push({ nome: 'IPCA', detalhe: 'acumulado em 12 meses · ' + rotMes(ip.mes), valor: pct(ip.valor), vars: [pp(ip.valor, ip.m1), pp(ip.valor, ip.m12)] });
+    if (juros.length) h += quadro('Juros e inflação', 'Variação em pontos percentuais (p.p.).', ['1 mês', '12 meses'], juros, ' p.p.');
+    // 3. Onde está o dinheiro (saldos mensais)
+    const din = [], todas = ((D.fundos && D.fundos.mensal) || []).filter((r) => r.classe !== SEM_CLASSE);
+    const fu = variaMensal(mesesFundos().map((m) => [m, todas.filter((r) => r.mes === m).reduce((a, r) => a + r.pl_sem_cotas, 0)]));
+    const po = variaMensal(pontos('poupanca_saldo')), te = variaMensal((D.tesouro && D.tesouro.estoque) || []);
+    const linha = (nome, det, x) => { if (x) din.push({ nome: nome, detalhe: det + ' · ' + rotMes(x.mes), valor: reais(x.valor), vars: [pc(x.valor, x.m1), pc(x.valor, x.m12)] }); };
+    linha('Fundos de investimento', 'patrimônio, sem fundos de cotas', fu);
+    linha('Poupança', 'saldo', po);
+    linha('Tesouro Direto', 'estoque', te);
+    const banc = (D.manual && D.manual.bancarios) || [];
+    Array.from(new Set(banc.map((r) => r.instrumento))).forEach((n) => linha(n, 'estoque', variaMensal(banc.filter((r) => r.instrumento === n && r.estoque != null).map((r) => [r.mes, r.estoque]))));
+    linha('Ações', 'valor de mercado', variaMensal(((D.manual && D.manual.acoes) || []).filter((r) => r.valor_mercado != null).map((r) => [r.mes, r.valor_mercado])));
+    h += din.length ? quadro('Onde está o dinheiro', 'Saldo mais recente de cada classe de ativo. O saldo muda por entrada de dinheiro e também por rendimento.', ['1 mês', '12 meses'], din, '%') : painel('Onde está o dinheiro', '', vazio('Aguardando a primeira coleta.'));
+    h += '<p class="nota">As setas indicam direção, não se a variação é boa ou ruim. Os saldos não devem ser somados: fundos aplicam em títulos públicos e bancários. Entradas e saídas de cada ativo estão nas abas seguintes; CDB, LCI, LCA e ações entram quando as planilhas manuais forem preenchidas.</p>';
     return h;
   };
-
-  function linhasFundos(campo) {
-    const cores = ['--pos', '--serie-2', '--serie-3'], todas = (D.fundos && D.fundos.mensal) || [];
-    const mf = mesesFundos().pop(), maiores = fundosMes(mf).slice().sort((a, b) => b.pl_sem_cotas - a.pl_sem_cotas).slice(0, 3).map((r) => r.classe);
-    return linhas(maiores.map((c, i) => ({ nome: c, cor: cores[i], p: todas.filter((r) => r.classe === c).map((r) => [r.mes, r[campo]]) })), reais, { rotulo: 'Patrimônio das três maiores classes de fundos' });
-  }
 
   ABAS.poupanca = function () {
     const saldo = pontos('poupanca_saldo'), cap = pontos('poupanca_captacao'), us = ultimo(saldo), uc = ultimo(cap), c12 = soma12(cap);

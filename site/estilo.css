@@ -69,3 +69,29 @@ select { font: inherit; min-height: 40px; padding: 6px 10px; border-radius: 10px
 .rodape { padding-top: 10px; padding-bottom: 40px; }
 .rodape h2 { font-size: 16px; margin-bottom: 8px; }
 #dica { position: fixed; z-index: 10; pointer-events: none; background: var(--text-primary); color: var(--surface-1); padding: 6px 10px; border-radius: 8px; font-size: 13px; line-height: 1.4; max-width: 280px; white-space: pre-line; font-variant-numeric: tabular-nums; }
+
+/* Painel macro: quadros de indicadores */
+.quadro .ind { display: grid; grid-template-columns: minmax(0, 2.4fr) minmax(0, 1.4fr) repeat(var(--n), minmax(0, 1fr)); column-gap: 20px; align-items: center; padding: 12px 0; border-top: 1px solid var(--grade); }
+.quadro .ind-topo, .quadro .ind-vars { display: contents; }
+.quadro .ind.cab { padding: 4px 0 8px; border-top: 0; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text-secondary); }
+.quadro .ind.cab .ind-valor, .quadro .ind.cab .ind-var { font-size: 12px; font-weight: 600; }
+.ind-nome strong { display: block; font-size: 16px; font-weight: 600; line-height: 1.3; }
+.ind-nome span { display: block; font-size: 13px; color: var(--text-secondary); line-height: 1.35; }
+.ind-valor { text-align: right; font-size: 20px; font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ind-var { text-align: right; font-size: 15px; font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.var { display: inline-flex; align-items: center; gap: 6px; color: var(--text-primary); }
+.var svg { flex: none; fill: var(--text-secondary); }
+.var.alta svg { fill: var(--pos); }
+.var.queda svg { fill: var(--neg); }
+@media (max-width: 640px) {
+  .quadro .ind { display: block; padding: 14px 0; }
+  .quadro .ind.cab { display: none; }
+  .quadro .ind-topo { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .quadro .ind-vars { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+  .ind-var { text-align: left; font-size: 14px; }
+  .ind-var::before { content: attr(data-rot); display: block; font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--text-secondary); margin-bottom: 1px; }
+  .ind-valor { font-size: 18px; }
+  .quadro .ind.sem-dado .ind-vars { display: none; }
+  .abas { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; margin: 0 -20px; padding: 0 20px 10px; }
+  .abas button { flex: none; white-space: nowrap; }
+}

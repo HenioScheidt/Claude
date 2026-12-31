@@ -99,7 +99,7 @@ def coletar(hoje=None):
         try:
             pontos = [p for p in serie(ind, hoje) if p[0] >= (hoje - dt.timedelta(days=DIAS_HISTORICO)).isoformat()]
             if not pontos:
-                raise RuntimeError("sem dados" if ind["fonte"] != "manual" else "planilha manual ainda sem linhas")
+                raise RuntimeError("sem dados" if ind["fonte"] != "manual" else "sem fonte automática; planilha manual vazia")
             item.update(variacoes(pontos))
             ok += 1
         except Exception as e:
