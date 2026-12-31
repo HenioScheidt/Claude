@@ -64,7 +64,8 @@
       "fonte": "manual",
       "codigo": "vix_brasil",
       "casas": 2,
-      "origem": "planilha manual"
+      "origem": "planilha manual",
+      "link": "https://www.spglobal.com/spdji/pt/indices/indicators/sp-b3-ibovespa-vix/#overview"
     }
   ]
 }

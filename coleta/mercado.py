@@ -95,7 +95,7 @@ def coletar(hoje=None):
         cfg = json.load(f)["indicadores"]
     itens, avisos, ok = [], [], 0
     for ind in cfg:
-        item = {k: ind.get(k) for k in ("id", "nome", "detalhe", "prefixo", "casas", "origem")}
+        item = {k: ind.get(k) for k in ("id", "nome", "detalhe", "prefixo", "casas", "origem", "link")}
         try:
             pontos = [p for p in serie(ind, hoje) if p[0] >= (hoje - dt.timedelta(days=DIAS_HISTORICO)).isoformat()]
             if not pontos:

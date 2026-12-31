@@ -143,7 +143,7 @@
     let h = '<section class="painel quadro" style="--n:' + n + '"><h3>' + esc(titulo) + '</h3><p class="desc">' + esc(desc) + '</p><div role="table" aria-label="' + esc(titulo) + '">';
     h += '<div class="ind cab" role="row"><div class="ind-topo"><div role="columnheader">Indicador</div><div class="ind-valor" role="columnheader">Valor</div></div><div class="ind-vars">' + periodos.map((x) => '<div class="ind-var" role="columnheader">' + x + '</div>').join('') + '</div></div>';
     itens.forEach((it) => {
-      h += '<div class="ind' + (it.semDado ? ' sem-dado' : '') + '" role="row"><div class="ind-topo"><div class="ind-nome" role="rowheader"><strong>' + esc(it.nome) + '</strong><span>' + esc(it.detalhe || '') + '</span></div><div class="ind-valor" role="cell">' + esc(it.valor) + '</div></div>' +
+      h += '<div class="ind' + (it.semDado ? ' sem-dado' : '') + '" role="row"><div class="ind-topo"><div class="ind-nome" role="rowheader"><strong>' + esc(it.nome) + '</strong><span>' + esc(it.detalhe || '') + (it.link ? ' · <a href="' + esc(it.link) + '" target="_blank" rel="noopener">consultar na fonte oficial</a>' : '') + '</span></div><div class="ind-valor" role="cell">' + esc(it.valor) + '</div></div>' +
         '<div class="ind-vars">' + it.vars.map((v, k) => '<div class="ind-var" role="cell" data-rot="' + periodos[k] + '">' + seta(v, unid) + '</div>').join('') + '</div></div>';
     });
     return h + '</div></section>';
@@ -163,7 +163,7 @@
       nome: i.nome,
       detalhe: i.data ? (i.detalhe ? i.detalhe + ' · ' : '') + diaMes(i.data) : (i.detalhe ? i.detalhe + ' · ' : '') + 'sem fonte automática ainda',
       valor: i.data ? (i.prefixo || '') + nf(i.valor, i.casas == null ? 2 : i.casas) : '—',
-      vars: [i.dia && i.dia.var, i.mes && i.mes.var, i.ano && i.ano.var], semDado: !i.data,
+      vars: [i.dia && i.dia.var, i.mes && i.mes.var, i.ano && i.ano.var], semDado: !i.data, link: !i.data && /^https:\/\//.test(i.link || '') ? i.link : null,
     }));
     h += mer.length ? quadro('Mercados', 'Fechamento mais recente de cada fonte; a data aparece ao lado do nome.', ['1 dia', '1 mês', '12 meses'], mer, '%') : painel('Mercados', '', vazio('Aguardando a primeira coleta dos indicadores de mercado.'));
     // 2. Juros e inflação (mensal, em pontos percentuais)
