@@ -92,9 +92,9 @@
   {
    "pais": "Brasil",
    "nome": "Ibovespa",
-   "fonte": "bcb",
-   "codigo": 7,
-   "origem": "B3, via Banco Central",
+   "fonte": "pendente",
+   "codigo": null,
+   "origem": null,
    "id": "ix11"
   },
   {

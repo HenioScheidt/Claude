@@ -1,7 +1,7 @@
 /* Painel "Para onde vai o dinheiro dos brasileiros". Sem dependências externas. */
 (function () {
   'use strict';
-  const D = { bcb: null, mercado: null, tesouro: null, fundos: null, manual: null, meta: null };
+  const D = { bcb: null, mercado: null, indices: null, tesouro: null, fundos: null, manual: null, meta: null };
   const $ = (s, el) => (el || document).querySelector(s);
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
@@ -156,16 +156,40 @@
   const pc = (a, b) => (a == null || !b ? null : (a / b - 1) * 100);
   const pp = (a, b) => (a == null || b == null ? null : a - b);
 
+  // Índices de ações, do maior movimento do dia (para cima ou para baixo) ao menor
+  const indicesAcoes = () => ((D.indices && D.indices.indices) || []).slice().sort((a, b) => Math.abs((b.dia && b.dia.var) || 0) - Math.abs((a.dia && a.dia.var) || 0));
+  const linhaIndice = (i, n) => ({
+    nome: i.nome, detalhe: i.pais + ' · ' + diaMes(i.data), valor: nf(i.valor, i.valor < 1000 ? 2 : 0),
+    vars: [i.dia && i.dia.var, i.mes && i.mes.var, i.ano && i.ano.var, i.ytd && i.ytd.var].slice(0, n),
+  });
+  ABAS.indices = function () {
+    const todos = (D.indices && D.indices.indices) || [], com = indicesAcoes().filter((i) => i.data), sem = todos.filter((i) => !i.data);
+    let h = '<h2>Índices de ações</h2><p class="lead">Principal índice de ações de cada uma das 50 maiores economias, ordenado pelo tamanho da variação do dia, seja alta ou queda.</p>';
+    if (!todos.length) return h + vazio('Aguardando a primeira coleta dos índices.');
+    h += '<div class="grade">' + cartao('Índices com dados', com.length + ' de ' + todos.length, 'atualizados automaticamente') + (com.length ? cartao('Maior variação do dia', com[0].nome, (com[0].dia.var > 0 ? '+' : '−') + nf(Math.abs(com[0].dia.var), 2) + '% · ' + com[0].pais) : '') + '</div>';
+    if (com.length) h += quadro('Ranking por variação do dia', 'Variações em moeda local. "No ano" compara com o último fechamento do ano anterior.', ['1 dia', '1 mês', '12 meses', 'No ano'], com.map((i) => linhaIndice(i, 4)), '%');
+    if (sem.length) h += painel('Aguardando fonte de dados (' + sem.length + ')', 'Índices já mapeados, à espera de um fornecedor que permita coleta automática.', '<p class="nota" style="max-width:none">' + sem.map((i) => esc(i.pais + ' (' + i.nome + ')')).join(' · ') + '</p>');
+    h += '<p class="nota">Cada bolsa fecha em horário e calendário próprios; a data ao lado do país indica o fechamento usado. A lista de economias segue o tamanho do PIB e ainda precisa ser conferida com o ranking do FMI.</p>';
+    return h;
+  };
+
   ABAS.macro = function () {
     let h = '<h2>Painel macro</h2><p class="lead">Os grandes números em uma tela. As setas mostram a direção e o tamanho da variação em cada período.</p>';
-    // 1. Mercados (diário)
+    // 1. Bolsas: três fixas e as cinco maiores variações do dia
+    const comDado = indicesAcoes().filter((i) => i.data), fixas = ['Ibovespa', 'S&P 500', 'Nasdaq Composite'];
+    const bolsas = fixas.map((n) => comDado.find((i) => i.nome === n) || { nome: n, falta: true });
+    const destaques = comDado.filter((i) => fixas.indexOf(i.nome) < 0).slice(0, 5);
+    if (bolsas.length || destaques.length) {
+      h += quadro('Bolsas', 'Ibovespa, S&P 500 e Nasdaq, seguidos das maiores variações do dia entre os demais índices (' + destaques.length + ' de ' + comDado.filter((i) => fixas.indexOf(i.nome) < 0).length + ' com dados).', ['1 dia', '1 mês', '12 meses'], bolsas.concat(destaques).map((i) => (i.falta ? { nome: i.nome, detalhe: 'sem fonte automática ainda', valor: '—', vars: [null, null, null], semDado: true } : linhaIndice(i, 3))), '%');
+    }
+    // 1b. Câmbio, petróleo e volatilidade (diário)
     const mer = ((D.mercado && D.mercado.indicadores) || []).map((i) => ({
       nome: i.nome,
       detalhe: i.data ? (i.detalhe ? i.detalhe + ' · ' : '') + diaMes(i.data) : (i.detalhe ? i.detalhe + ' · ' : '') + 'sem fonte automática ainda',
       valor: i.data ? (i.prefixo || '') + nf(i.valor, i.casas == null ? 2 : i.casas) : '—',
       vars: [i.dia && i.dia.var, i.mes && i.mes.var, i.ano && i.ano.var], semDado: !i.data, link: !i.data && /^https:\/\//.test(i.link || '') ? i.link : null,
     }));
-    h += mer.length ? quadro('Mercados', 'Fechamento mais recente de cada fonte; a data aparece ao lado do nome.', ['1 dia', '1 mês', '12 meses'], mer, '%') : painel('Mercados', '', vazio('Aguardando a primeira coleta dos indicadores de mercado.'));
+    h += mer.length ? quadro('Câmbio, petróleo e volatilidade', 'Fechamento mais recente de cada fonte; a data aparece ao lado do nome.', ['1 dia', '1 mês', '12 meses'], mer, '%') : painel('Câmbio, petróleo e volatilidade', '', vazio('Aguardando a primeira coleta.'));
     // 2. Juros e inflação (mensal, em pontos percentuais)
     const juros = [];
     const se = variaMensal(pontos('selic_meta')), ip = variaMensal(ipca12());
