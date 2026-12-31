@@ -1,0 +1,6 @@
+{
+  // Publicação na Cloudflare: o site é só arquivos estáticos da pasta "site".
+  "name": "painel-fluxo-investimentos",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./site" }
+}
