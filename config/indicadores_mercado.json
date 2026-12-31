@@ -1,0 +1,12 @@
+{
+  "observacao": "Indicadores diários do painel macro. 'fonte' define de onde vem cada um; 'manual' lê dados_manuais/indicadores_diarios.csv.",
+  "indicadores": [
+    {"id": "dolar", "nome": "Dólar", "detalhe": "PTAX venda", "fonte": "bcb", "codigo": 1, "prefixo": "R$ ", "casas": 4, "origem": "Banco Central"},
+    {"id": "brent", "nome": "Petróleo Brent", "detalhe": "US$ por barril", "fonte": "fred", "codigo": "DCOILBRENTEU", "prefixo": "US$ ", "casas": 2, "origem": "EIA, via FRED"},
+    {"id": "sp500", "nome": "S&P 500", "detalhe": "pontos", "fonte": "fred", "codigo": "SP500", "casas": 0, "origem": "S&P Dow Jones Indices, via FRED"},
+    {"id": "nasdaq", "nome": "Nasdaq Composite", "detalhe": "pontos", "fonte": "fred", "codigo": "NASDAQCOM", "casas": 0, "origem": "Nasdaq, via FRED"},
+    {"id": "ftse100", "nome": "FTSE 100", "detalhe": "pontos", "fonte": "stooq", "codigo": "^ukx", "casas": 0, "origem": "Stooq"},
+    {"id": "vix", "nome": "VIX (EUA)", "detalhe": "volatilidade esperada do S&P 500", "fonte": "cboe", "codigo": "VIX", "casas": 2, "origem": "Cboe"},
+    {"id": "vix_brasil", "nome": "VIX Brasil", "detalhe": "S&P/B3 Ibovespa VIX", "fonte": "manual", "codigo": "vix_brasil", "casas": 2, "origem": "planilha manual"}
+  ]
+}

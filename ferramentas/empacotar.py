@@ -17,7 +17,7 @@ def ler(*partes):
 
 def main():
     dados = {}
-    for nome in ("bcb", "tesouro", "fundos", "manual", "meta"):
+    for nome in ("bcb", "mercado", "tesouro", "fundos", "manual", "meta"):
         caminho = os.path.join(SITE, "data", nome + ".json")
         dados[nome] = json.load(open(caminho, encoding="utf-8")) if os.path.exists(caminho) else None
     embutido = json.dumps(dados, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")

@@ -1,0 +1,112 @@
+"""Indicadores diários de mercado: valor mais recente e variação em 1 dia, 1 mês e 12 meses."""
+import calendar
+import csv
+import datetime as dt
+import io
+import json
+import os
+import urllib.parse
+
+import bcb
+from comum import RAIZ, baixar, baixar_json, data_iso, ler_texto, num, salvar_json
+
+DIAS_HISTORICO = 800
+URL_FRED = "https://fred.stlouisfed.org/graph/fredgraph.csv?id={codigo}&cosd={inicio}"
+URL_CBOE = "https://cdn.cboe.com/api/global/us_indices/daily_prices/{codigo}_History.csv"
+URL_STOOQ = "https://stooq.com/q/d/l/?s={codigo}&i=d&d1={d1}&d2={d2}"
+
+
+def ler_csv_serie(texto, coluna_valor=None, sep=","):
+    """CSV com data na 1ª coluna. Devolve [(aaaa-mm-dd, valor)] em ordem."""
+    leitor = csv.reader(io.StringIO(texto), delimiter=sep)
+    cab = [c.strip().lower() for c in next(leitor)]
+    if not cab or not (cab[0].startswith("date") or cab[0].startswith("observation") or cab[0] == "data"):
+        raise RuntimeError(f"cabeçalho inesperado: {cab[:4]}")
+    i = cab.index(coluna_valor) if coluna_valor else len(cab) - 1
+    pontos = []
+    for lin in leitor:
+        if len(lin) <= i:
+            continue
+        v = num(lin[i]) if lin[i].strip() != "." else None
+        if v is None:
+            continue
+        d = lin[0].strip()
+        if "/" in d:  # M/D/AAAA (Cboe)
+            m, dia, a = d.split("/")
+            d = f"{a}-{m.zfill(2)}-{dia.zfill(2)}"
+        pontos.append((d[:10], v))
+    return sorted(pontos)
+
+
+def ler_manual(codigo):
+    caminho = os.path.join(RAIZ, "dados_manuais", "indicadores_diarios.csv")
+    pontos = []
+    if os.path.exists(caminho):
+        with open(caminho, encoding="utf-8-sig", newline="") as f:
+            for lin in csv.DictReader((l for l in f if not l.startswith("#")), delimiter=";"):
+                if (lin.get("indicador") or "").strip() == codigo and num(lin.get("valor")) is not None:
+                    pontos.append((data_iso(lin["data"]), num(lin["valor"])))
+    return sorted(pontos)
+
+
+def serie(ind, hoje):
+    inicio = hoje - dt.timedelta(days=DIAS_HISTORICO)
+    fonte, codigo = ind["fonte"], ind["codigo"]
+    if fonte == "bcb":
+        url = bcb.API.format(codigo=codigo, ini=inicio.strftime("%d/%m/%Y"), fim=hoje.strftime("%d/%m/%Y"))
+        return bcb.interpretar(baixar_json(url, cabecalhos={"Accept": "application/json"}))
+    if fonte == "fred":
+        return ler_csv_serie(ler_texto(baixar(URL_FRED.format(codigo=codigo, inicio=inicio.isoformat()))))
+    if fonte == "cboe":
+        return ler_csv_serie(ler_texto(baixar(URL_CBOE.format(codigo=codigo))), "close")
+    if fonte == "stooq":
+        url = URL_STOOQ.format(codigo=urllib.parse.quote(codigo), d1=inicio.strftime("%Y%m%d"), d2=hoje.strftime("%Y%m%d"))
+        return ler_csv_serie(ler_texto(baixar(url)), "close")
+    if fonte == "manual":
+        return ler_manual(codigo)
+    raise RuntimeError(f"fonte desconhecida: {fonte}")
+
+
+def recuar(data, meses):
+    """Mesma data 'meses' antes; se o dia não existir, usa o último dia do mês."""
+    d = dt.date.fromisoformat(data)
+    total = d.year * 12 + d.month - 1 - meses
+    a, m = divmod(total, 12)
+    m += 1
+    return dt.date(a, m, min(d.day, calendar.monthrange(a, m)[1])).isoformat()
+
+
+def variacoes(pontos):
+    """Último valor e variação % contra o dia anterior, 1 mês e 12 meses antes."""
+    data, valor = pontos[-1]
+
+    def contra(limite):
+        base = [p for p in pontos[:-1] if p[0] <= limite]
+        if not base or not base[-1][1]:
+            return None
+        return {"var": round((valor / base[-1][1] - 1) * 100, 2), "base": base[-1][0]}
+
+    return {"data": data, "valor": valor, "dia": contra(data), "mes": contra(recuar(data, 1)), "ano": contra(recuar(data, 12))}
+
+
+def coletar(hoje=None):
+    hoje = hoje or dt.date.today()
+    with open(os.path.join(RAIZ, "config", "indicadores_mercado.json"), encoding="utf-8") as f:
+        cfg = json.load(f)["indicadores"]
+    itens, avisos, ok = [], [], 0
+    for ind in cfg:
+        item = {k: ind.get(k) for k in ("id", "nome", "detalhe", "prefixo", "casas", "origem")}
+        try:
+            pontos = [p for p in serie(ind, hoje) if p[0] >= (hoje - dt.timedelta(days=DIAS_HISTORICO)).isoformat()]
+            if not pontos:
+                raise RuntimeError("sem dados" if ind["fonte"] != "manual" else "planilha manual ainda sem linhas")
+            item.update(variacoes(pontos))
+            ok += 1
+        except Exception as e:
+            item["erro"] = str(e)[:200]
+            avisos.append(f"{ind['id']}: {str(e)[:200]}")
+        itens.append(item)
+    if not ok:
+        raise RuntimeError("; ".join(avisos))
+    salvar_json("mercado.json", {"indicadores": itens})
+    return {"referencia": max(i["data"] for i in itens if i.get("data")), "avisos": avisos, "itens": ok}

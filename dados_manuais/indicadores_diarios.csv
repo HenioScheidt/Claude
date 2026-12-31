@@ -1,0 +1,3 @@
+# Indicadores diários sem fonte automática (ex.: vix_brasil). Uma linha por dia e indicador.
+# O nome em "indicador" deve ser igual ao "codigo" em config/indicadores_mercado.json.
+data;indicador;valor;fonte

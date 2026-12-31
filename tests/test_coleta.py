@@ -8,6 +8,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 import bcb  # noqa: E402
 import comum  # noqa: E402
 import cvm_fundos  # noqa: E402
+import mercado  # noqa: E402
 import tesouro  # noqa: E402
 
 
@@ -92,6 +93,30 @@ class Fundos(unittest.TestCase):
     def test_meses(self):
         import datetime as dt
         self.assertEqual(cvm_fundos.meses_ate(dt.date(2026, 2, 10), 3), ["2025-12", "2026-01", "2026-02"])
+
+
+class Mercado(unittest.TestCase):
+    def test_csv_fred_e_cboe(self):
+        fred = "observation_date,SP500\n2026-12-28,6000.5\n2026-12-29,.\n2026-12-30,6060.5\n"
+        self.assertEqual(mercado.ler_csv_serie(fred), [("2026-12-28", 6000.5), ("2026-12-30", 6060.5)])
+        cboe = "DATE,OPEN,HIGH,LOW,CLOSE\n12/29/2026,15.1,16,15,15.5\n1/2/2026,14,15,13,14.5\n"
+        self.assertEqual(mercado.ler_csv_serie(cboe, "close"), [("2026-01-02", 14.5), ("2026-12-29", 15.5)])
+        with self.assertRaises(RuntimeError):
+            mercado.ler_csv_serie("<html>bloqueado</html>")
+
+    def test_recuar(self):
+        self.assertEqual(mercado.recuar("2026-03-31", 1), "2026-02-28")
+        self.assertEqual(mercado.recuar("2026-01-15", 1), "2025-12-15")
+        self.assertEqual(mercado.recuar("2024-02-29", 12), "2023-02-28")
+
+    def test_variacoes(self):
+        pontos = [("2025-12-30", 80.0), ("2026-11-27", 95.0), ("2026-11-30", 100.0), ("2026-12-29", 110.0), ("2026-12-30", 121.0)]
+        v = mercado.variacoes(pontos)
+        self.assertEqual((v["data"], v["valor"]), ("2026-12-30", 121.0))
+        self.assertEqual(v["dia"], {"var": 10.0, "base": "2026-12-29"})
+        self.assertEqual(v["mes"], {"var": 21.0, "base": "2026-11-30"})
+        self.assertEqual(v["ano"], {"var": 51.25, "base": "2025-12-30"})
+        self.assertIsNone(mercado.variacoes([("2026-12-30", 5.0)])["dia"])
 
 
 if __name__ == "__main__":

@@ -6,11 +6,13 @@ import traceback
 import bcb
 import cvm_fundos
 import manual
+import mercado
 import tesouro
 from comum import ler_json, salvar_json
 
 FONTES = [
     ("bcb", "Banco Central (SGS)", bcb.coletar),
+    ("mercado", "Indicadores de mercado (BCB, FRED, Cboe, Stooq)", mercado.coletar),
     ("tesouro", "Tesouro Direto (Tesouro Transparente)", tesouro.coletar),
     ("fundos", "Fundos de investimento (CVM)", cvm_fundos.coletar),
     ("manual", "Planilhas manuais (ANBIMA e B3)", manual.coletar),
