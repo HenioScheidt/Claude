@@ -25,6 +25,7 @@
   const ultimo = (p) => (p && p.length ? p[p.length - 1] : null);
   const soma12 = (p) => (p.length >= 12 ? p.slice(-12).reduce((a, x) => a + x[1], 0) : null);
   const valorEm = (p, mes) => { const x = p.find((q) => q[0] === mes); return x ? x[1] : null; };
+  const SEM_CLASSE = 'Outros e não classificados';
   const fundosMes = (mes) => ((D.fundos && D.fundos.mensal) || []).filter((r) => r.mes === mes);
   const mesesFundos = () => Array.from(new Set(((D.fundos && D.fundos.mensal) || []).map((r) => r.mes))).sort();
   const tesouroMensal = () => (D.tesouro && D.tesouro.mensal) || [];
@@ -129,7 +130,7 @@
 
   function saldos() { // saldo mais recente de cada classe de ativo
     const itens = [], mf = mesesFundos().pop();
-    fundosMes(mf).forEach((r) => itens.push({ nome: 'Fundos: ' + r.classe, valor: r.pl_sem_cotas, nota: rotMes(mf) }));
+    fundosMes(mf).filter((r) => r.classe !== SEM_CLASSE).forEach((r) => itens.push({ nome: 'Fundos: ' + r.classe, valor: r.pl_sem_cotas, nota: rotMes(mf) }));
     const ps = ultimo(pontos('poupanca_saldo'));
     if (ps) itens.push({ nome: 'Poupança', valor: ps[1], nota: rotMes(ps[0]) });
     const te = ultimo((D.tesouro && D.tesouro.estoque) || []);
@@ -187,7 +188,7 @@
     const todas = (D.fundos && D.fundos.mensal) || [];
     if (!todas.length) return '<h2>Fundos</h2>' + vazio('Aguardando a primeira coleta do Informe Diário da CVM.');
     const classes = ['Todas'].concat(D.fundos.classes.filter((c) => todas.some((r) => r.classe === c)));
-    const sel = todas.filter((r) => classeFundos === 'Todas' || r.classe === classeFundos), meses = mesesFundos(), mf = meses[meses.length - 1];
+    const sel = todas.filter((r) => (classeFundos === 'Todas' ? r.classe !== SEM_CLASSE : r.classe === classeFundos)), meses = mesesFundos(), mf = meses[meses.length - 1];
     const porMes = (campo) => meses.map((m) => [m, sel.filter((r) => r.mes === m).reduce((a, r) => a + r[campo], 0)]);
     const liq = porMes('liquido_sem_cotas'), pl = porMes('pl_sem_cotas'), ul = ultimo(liq), l12 = soma12(liq);
     let h = '<h2>Fundos de investimento</h2><p class="lead">Informe Diário da CVM, somado por classe e por mês. Os valores excluem fundos de cotas, para não contar o mesmo dinheiro duas vezes.</p>';
@@ -199,7 +200,7 @@
     h += painel('Captação líquida por mês', 'Aplicações menos resgates.', barras(liq, reais, { coluna: 'Captação líquida', rotulo: 'Captação líquida mensal dos fundos' }));
     h += painel('Classes em ' + rotMes(mf), 'Entradas e saídas brutas incluem todos os fundos; patrimônio e captação líquida excluem fundos de cotas. Cotistas é soma de posições: quem tem três fundos conta três vezes.',
       tabela(['Classe', 'Patrimônio', 'Entradas', 'Saídas', 'Captação líquida', 'Cotistas', 'Fundos'], fundosMes(mf).sort((a, b) => b.pl_sem_cotas - a.pl_sem_cotas).map((r) => [r.classe, reais(r.pl_sem_cotas), reais(r.captacao), reais(r.resgate), reais(r.liquido_sem_cotas), inteiro(r.cotistas), inteiro(r.fundos)])));
-    h += '<p class="nota">Método em validação: os totais ainda precisam ser conferidos contra o boletim mensal da ANBIMA. A classe Previdência usa a classificação ANBIMA registrada no cadastro da CVM. FIIs, FIDCs e FIPs têm informes próprios e ainda não entram.</p>';
+    h += '<p class="nota">A opção "Todas" e o ranking não incluem a linha "Outros e não classificados": são fundos sem classe no cadastro, em geral em encerramento ou incorporação, cujos resgates distorcem o total. Método em validação: os totais ainda precisam ser conferidos contra o boletim mensal da ANBIMA. A classe Previdência usa a classificação ANBIMA registrada no cadastro da CVM. FIIs, FIDCs e FIPs têm informes próprios e ainda não entram.</p>';
     return h;
   };
 
@@ -239,7 +240,7 @@
 
   function itensRanking(mes) {
     const it = [];
-    fundosMes(mes).forEach((r) => it.push({ nome: 'Fundos: ' + r.classe, valor: r.liquido_sem_cotas }));
+    fundosMes(mes).filter((r) => r.classe !== SEM_CLASSE).forEach((r) => it.push({ nome: 'Fundos: ' + r.classe, valor: r.liquido_sem_cotas }));
     const p = valorEm(pontos('poupanca_captacao'), mes); if (p != null) it.push({ nome: 'Poupança', valor: p });
     const t = tesouroMensal().find((r) => r.mes === mes); if (t && t.liquido != null) it.push({ nome: 'Tesouro Direto', valor: t.liquido });
     ((D.manual && D.manual.bancarios) || []).filter((r) => r.mes === mes && r.captacao_liquida != null).forEach((r) => it.push({ nome: r.instrumento, valor: r.captacao_liquida }));
